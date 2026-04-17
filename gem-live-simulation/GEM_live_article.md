@@ -1,112 +1,112 @@
-# GEM w praktyce — ETF-y, podatek Belka i realna symulacja 2003–2026
+# GEM in Practice — ETFs, Tax, and a Realistic Simulation 2003–2026
 
-*Backtest na indeksach to jedno. Co się dzieje, kiedy dodasz realne ETF-y i podatek płacony przy każdej transakcji?*
-
----
-
-## Od teorii do praktyki
-
-W poprzednim artykule przetestowałem strategię GEM na surowych danych indeksowych sięgających 1993 roku. Wynik był obiecujący: CAGR 7.61%, Max Drawdown -29.6%, Sharpe 0.68 — przy S&P500 Buy & Hold z Max DD -52.6%.
-
-Ale tamten backtest miał dwa uproszczenia:
-1. **Dane bez dywidend** (price return) — zaniżone wyniki dla obu strategii
-2. **Podatek Belka naliczony jednorazowo na końcu** — nierealny, bo płacisz go przy każdej sprzedaży
-
-W tym artykule naprawiam oba problemy. Używam **ETF-ów z total return** (dywidendy reinwestowane) i **Belki naliczanej przy każdej transakcji**. Wyniki są... wymowne.
+*Backtesting on index data is one thing. What happens when you add real ETFs and per-transaction capital gains tax?*
 
 ---
 
-## Universe i dane
+## From Theory to Practice
 
-| ETF | Co reprezentuje | Dywidendy | Dostępny od |
+In the previous article I tested the GEM strategy on raw index data going back to 1993. The result was promising: CAGR 7.61%, Max Drawdown −29.6%, Sharpe 0.68 — versus S&P500 Buy & Hold with Max DD −52.6%.
+
+But that backtest had two simplifications:
+1. **Price return data** (no dividends) — results underestimated for both strategies
+2. **Tax applied as a lump sum at the end** — unrealistic, because in Poland you pay it on every sale
+
+This article fixes both problems. I use **ETFs with total return** (dividends reinvested) and **per-transaction Belka tax** (Polish capital gains tax, 19%). The results are... telling.
+
+---
+
+## Universe and Data
+
+| ETF | What it represents | Dividends | Available from |
 |---|---|---|---|
-| SPY | S&P500 | ✅ reinwestowane | 1993 |
-| EFA | MSCI EAFE (rynki rozwinięte ex-US) | ✅ reinwestowane | 2001 |
-| IEF | 7-10Y US Treasuries (safe asset) | ✅ reinwestowane | 2002 |
+| SPY | S&P500 | ✅ reinvested | 1993 |
+| EFA | MSCI EAFE (developed markets ex-US) | ✅ reinvested | 2001 |
+| IEF | 7–10Y US Treasuries (safe asset) | ✅ reinvested | 2002 |
 
-**Okres backtestу:** styczeń 2003 – marzec 2026 (~23 lata)  
-**Kapitał startowy:** $20,000  
-**Podatek:** 19% Belka naliczany przy **każdej sprzedaży** od zrealizowanego zysku
-
----
-
-## Algorytm (przypomnienie)
-
-Na koniec każdego miesiąca:
-
-1. Oblicz 12-1 momentum dla SPY i EFA: `momentum = cena(t-1) / cena(t-13) - 1`
-2. Wybierz ETF z wyższym momentum
-3. Jeśli jego momentum > momentum IEF → kup go; wpp → kup IEF
-4. Przy zmianie pozycji: sprzedaj obecny ETF, zapłać Belkę od zysku, kup nowy
+**Backtest period:** January 2003 – March 2026 (~23 years)  
+**Starting capital:** $20,000  
+**Tax:** 19% Belka applied at **every sale** on the realized gain
 
 ---
 
-## Wyniki
+## Algorithm (Recap)
 
-### Kluczowe metryki (2003–2026)
+At the end of every month:
 
-| Strategia | CAGR | Max DD | Sharpe | Calmar | Win Rate | Końcowa wartość |
+1. Compute 12-1 momentum for SPY and EFA: `momentum = price(t-1) / price(t-13) - 1`
+2. Select the ETF with higher momentum
+3. If its momentum > IEF momentum → buy it; otherwise → buy IEF
+4. On position change: sell current ETF, pay Belka on realized gain, buy new ETF
+
+---
+
+## Results
+
+### Key Metrics (2003–2026)
+
+| Strategy | CAGR | Max DD | Sharpe | Calmar | Win Rate | Terminal Value |
 |---|---|---|---|---|---|---|
-| GEM (Belka przy każdej sprzedaży) | **5.69%** | **-27.33%** | 0.49 | 0.21 | 58.9% | $67,862 |
-| SPY Buy & Hold (brutto) | 11.88% | -50.78% | **0.75** | 0.23 | **66.4%** | $238,589 |
-| SPY Buy & Hold (po Belce na końcu) | ~9.8% | -50.78% | — | — | — | $197,057 |
+| GEM (per-transaction Belka) | **5.69%** | **−27.33%** | 0.49 | 0.21 | 58.9% | $67,862 |
+| SPY Buy & Hold (gross) | 11.88% | −50.78% | **0.75** | 0.23 | **66.4%** | $238,589 |
+| SPY Buy & Hold (after lump-sum Belka) | ~9.8% | −50.78% | — | — | — | $197,057 |
 
-**Z $20,000 po ~23 latach:**
-- GEM z realną Belką: **$67,862** (Belka już odliczona na bieżąco)
-- SPY Buy & Hold po Belce: **$197,057** (Belka odliczona jednorazowo na końcu)
+**From $20,000 after ~23 years:**
+- GEM with realistic Belka: **$67,862** (tax already deducted throughout)
+- SPY Buy & Hold after Belka: **$197,057** (tax deducted as a single lump sum at the end)
 
-[WYKRES: nb2_plot2_equity_curves.png]
+[CHART: nb2_plot2_equity_curves.png]
 
-### Podatek Belka — ukryty koszt momentum
+### Belka Tax — The Hidden Cost of Momentum
 
-GEM zapłacił w ciągu 23 lat łącznie **$16,396 podatku Belka** — w 44 transakcjach sprzedaży. To nie jest mała kwota. Przy każdym rebalansingu z zyskiem oddajesz 19% wypracowanego zarobku, który już nie pracuje na procent składany.
+GEM paid a total of **$16,396 in Belka tax** over 23 years — across 44 sell transactions. That is not a small amount. At every rebalancing with a gain, 19% of the earned profit leaves the account and stops compounding.
 
-SPY Buy & Hold przez ten sam czas nie sprzedał **ani razu** — Belka uderza dopiero na końcu, a przez cały czas cały zysk pracuje na procent składany.
+SPY Buy & Hold did not sell **even once** during this period — Belka only hits at the very end, while the entire gain compounds throughout.
 
-[WYKRES: nb2_plot7_tax.png]
+[CHART: nb2_plot7_tax.png]
 
-To jest fundamentalna przewaga Buy & Hold nad strategiami momentum w polskim systemie podatkowym: **odroczenie podatku = dłużej pracuje procent składany.**
+This is the fundamental tax advantage of Buy & Hold over momentum strategies in the Polish tax system: **deferred tax = more time for compound interest to work.**
 
 ---
 
-## Rok po roku
+## Year by Year
 
-[WYKRES: nb2_plot3_annual_returns.png]
+[CHART: nb2_plot3_annual_returns.png]
 
-| Rok | GEM | SPY B&H | Komentarz |
+| Year | GEM | SPY B&H | Comment |
 |---|---|---|---|
-| 2008 | **-2.8%** | -36.8% | GEM w IEF — ochrona zadziałała |
-| 2009 | -3.5% | +26.4% | GEM za późno wszedł z powrotem |
-| 2013 | +17.7% | +32.3% | Silny bull market, GEM w tyle |
-| 2021 | +28.7% | +28.7% | Identyczne — oba w SPY |
-| 2022 | **-21.2%** | -18.2% | GEM nie uciekł na czas — EFA też spadło |
-| 2024 | +24.9% | +24.9% | Identyczne — oba w SPY |
+| 2008 | **−2.8%** | −36.8% | GEM in IEF — protection worked |
+| 2009 | −3.5% | +26.4% | GEM re-entered too late |
+| 2013 | +17.7% | +32.3% | Strong bull market, GEM lagged |
+| 2021 | +28.7% | +28.7% | Identical — both in SPY |
+| 2022 | **−21.2%** | −18.2% | GEM did not rotate in time — EFA also fell |
+| 2024 | +24.9% | +24.9% | Identical — both in SPY |
 
-Ciekawe obserwacje:
-- **2022** to rok, gdzie GEM zawiódł — EFA (rynki zagraniczne) miało wyższe momentum niż SPY, ale również spadało. Strategia nie chroniła, bo żadne aktywo nie miało pozytywnego momentum absolutnego wystarczająco wcześnie.
-- Wiele lat GEM i SPY mają **identyczne wyniki** (2014, 2021, 2024) — bo GEM siedział w SPY przez cały rok.
+Notable observations:
+- **2022** was a year where GEM failed — EFA (international markets) had higher momentum than SPY, but also declined. The strategy did not protect because no asset had sufficiently positive absolute momentum early enough.
+- Many years GEM and SPY produce **identical results** (2014, 2021, 2024) — because GEM stayed in SPY for the entire year.
 
 ---
 
 ## Drawdown
 
-[WYKRES: nb2_plot4_drawdown.png]
+[CHART: nb2_plot4_drawdown.png]
 
-Max Drawdown GEM: **-27.33%** vs SPY: **-50.78%**. To nadal duża przewaga w zarządzaniu ryzykiem. Ale Sharpe ratio GEM (0.49) jest tu niższe niż SPY (0.75) — co jest zaskakującym odwróceniem względem NB1.
+Max Drawdown GEM: **−27.33%** vs SPY: **−50.78%**. Still a significant risk-management advantage. But GEM's Sharpe ratio (0.49) is lower than SPY's (0.75) here — a surprising reversal compared to the index-based backtest.
 
-Dlaczego? Dwa powody:
-1. **Krótszy okres** (23 lata zamiast 32) — mniej danych, inne warunki rynkowe
-2. **Realna Belka** obniża efektywny zwrot GEM, nie wpływając na obliczenia Sharpe dla SPY brutto
+Why? Two reasons:
+1. **Shorter period** (23 years instead of 32) — fewer data points, different market conditions
+2. **Realistic Belka** reduces GEM's effective return without affecting the gross SPY Sharpe calculation
 
-[WYKRES: nb2_plot5_rolling_cagr.png]
+[CHART: nb2_plot5_rolling_cagr.png]
 
 ---
 
-## Aktualny sygnał (marzec 2026)
+## Current Signal (March 2026)
 
 ```
 Signal:   EFA  (MSCI EAFE)
-Action:   HOLD (jesteśmy już w EFA)
+Action:   HOLD (already in EFA)
 
 12-1 Momentum:
   SPY: +16.81%
@@ -114,51 +114,51 @@ Action:   HOLD (jesteśmy już w EFA)
   IEF:  +6.43%
 ```
 
-W marcu 2026 rynki zagraniczne (EFA) mają momentum prawie dwukrotnie wyższe niż S&P500. Strategia siedzi w EFA i nie zmienia pozycji.
+As of March 2026, international markets (EFA) have momentum nearly twice as high as S&P500. The strategy holds EFA and does not change position.
 
 ---
 
-## Sygnały i alokacja
+## Signals and Allocation
 
-[WYKRES: nb2_plot1_signal_timeline.png]
+[CHART: nb2_plot1_signal_timeline.png]
 
-Przez 23 lata strategia wykonała **89 transakcji** (44 sprzedaże). To średnio ~4 zmiany pozycji rocznie — więcej niż mogłoby się wydawać przy "miesięcznym rebalansingu". Każda z tych sprzedaży to potencjalny podatek.
+Over 23 years the strategy executed **89 transactions** (44 sells). That is an average of ~4 position changes per year — more than one might expect from a "monthly rebalancing" approach. Each of those sales is a potential tax event.
 
 ---
 
-## Wnioski — uczciwe porównanie
+## Conclusions — An Honest Comparison
 
-GEM z realistycznym podatkiem **znacznie gorzej** wypada niż w backtestach bez Belki:
+GEM with realistic per-transaction tax performs **significantly worse** than in backtests without Belka:
 
-| | GEM (Belka bieżąca) | SPY B&H (Belka na końcu) |
+| | GEM (ongoing Belka) | SPY B&H (lump-sum Belka at end) |
 |---|---|---|
-| Końcowa wartość | $67,862 | $197,057 |
-| CAGR | 5.69% | ~9.8% po Belce |
-| Max DD | -27.33% | -50.78% |
+| Terminal value | $67,862 | $197,057 |
+| CAGR | 5.69% | ~9.8% after Belka |
+| Max DD | −27.33% | −50.78% |
 
-**Gdzie GEM nadal wygrywa:** ochrona przed dużymi krachami (2008: -2.8% vs -36.8%).  
-**Gdzie GEM przegrywa:** efektywność podatkowa, CAGR, Sharpe w tym okresie.
+**Where GEM still wins:** protection from major crashes (2008: −2.8% vs −36.8%).  
+**Where GEM loses:** tax efficiency, CAGR, Sharpe in this period.
 
-### Trzy kluczowe wnioski:
+### Three Key Takeaways
 
-**1. Belka to nie formalność.**  
-$16,396 zapłaconego podatku przez 23 lata to pieniądze, które przestały pracować na procent składany. Przy strategiach momentum z częstym rebalansowaniem Belka jest realnym, powtarzającym się kosztem.
+**1. Belka is not a formality.**  
+$16,396 in tax paid over 23 years represents money that stopped compounding. For momentum strategies with frequent rebalancing, Belka is a real, recurring cost.
 
-**2. Buy & Hold ma podatkową przewagę strukturalną.**  
-Odraczasz Belkę przez cały horyzont inwestycyjny. To samo zjawisko co IKE/IKZE — tylko bez limitu kwotowego.
+**2. Buy & Hold has a structural tax advantage.**  
+You defer Belka for the entire investment horizon. The same effect as an IKE/IKZE account — but without the contribution limits.
 
-**3. GEM nadal chroni przed krachami.**  
-Jeśli -50% drawdown jest dla ciebie nie do zaakceptowania — GEM ma sens. Płacisz za to niższym CAGR i wyższym podatkiem.
-
----
-
-## Co dalej?
-
-Kolejne artykuły z tej serii:
-- **Porównanie universe'ów** — co się zmienia gdy dodamy Gold, Nasdaq, EM?
-- **GEM z regularnymi dopłatami** — jak działa strategia przy comiesięcznym DCA?
-- **ETF-y na IKE/IKZE** — czy GEM bez Belki wygląda inaczej?
+**3. GEM still protects against crashes.**  
+If a −50% drawdown is psychologically unacceptable to you — GEM makes sense. You pay for that protection with lower CAGR and higher tax drag.
 
 ---
 
-*Kod: `GEM_live_simulation.ipynb` | Dane: yfinance (total return) | Nie jest to porada inwestycyjna.*
+## What's Next?
+
+Future articles in this series:
+- **Universe comparisons** — what changes when we add Gold, Nasdaq, EM?
+- **GEM with regular contributions** — how does the strategy perform with monthly DCA?
+- **ETFs in IKE/IKZE accounts** — does GEM look different without Belka?
+
+---
+
+*Code: `GEM_live_simulation.ipynb` | Data: yfinance (total return) | Not investment advice.*

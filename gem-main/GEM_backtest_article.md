@@ -1,130 +1,130 @@
-# Global Equity Momentum (GEM) — czy momentum naprawdę działa? Backtest 1993–2025
+# Global Equity Momentum (GEM) — Does Momentum Really Work? Backtest 1993–2025
 
-*Strategia inwestycyjna, którą można opisać jednym zdaniem — i która przez 30 lat biła rynek pod względem ryzyka.*
-
----
-
-## Czym jest strategia GEM?
-
-Wyobraź sobie, że raz w miesiącu zadajesz sobie jedno pytanie: **który rynek akcji rósł najszybciej przez ostatni rok?** A potem po prostu kupujesz ten rynek. Jeśli żaden nie rósł — uciekasz do obligacji.
-
-To w skrócie strategia **Global Equity Momentum (GEM)**, opisana przez Gary'ego Antonacciego w książce *Dual Momentum Investing* (2014). Należy do klasy strategii momentum — jednego z najlepiej udokumentowanych anomalii rynkowych w finansach akademickich.
-
-GEM opiera się na dwóch mechanizmach:
-
-1. **Momentum względne** — wybieramy najlepiej performujący rynek spośród dostępnych (S&P500 vs rynki zagraniczne)
-2. **Momentum absolutne** — sprawdzamy, czy w ogóle warto być w akcjach, porównując najlepszy rynek z aktywem "bezpiecznym" (obligacje lub gotówka)
+*An investment strategy you can describe in one sentence — that has outperformed the market on a risk-adjusted basis for 30 years.*
 
 ---
 
-## Jak działa algorytm?
+## What is the GEM Strategy?
 
-Na koniec każdego miesiąca wykonujemy trzy kroki:
+Imagine asking yourself one question every month: **which equity market grew fastest over the past year?** Then you simply buy that market. If none of them grew — you rotate to bonds.
 
-**Krok 1:** Oblicz 12-1 momentum dla każdego aktywa ryzykownego:
+That, in short, is the **Global Equity Momentum (GEM)** strategy, described by Gary Antonacci in *Dual Momentum Investing* (2014). It belongs to the class of momentum strategies — one of the best-documented market anomalies in academic finance.
+
+GEM is built on two mechanisms:
+
+1. **Relative momentum** — select the best-performing market among the available candidates (S&P500 vs. international markets)
+2. **Absolute momentum** — check whether equities are worth holding at all, by comparing the best market against a "safe" asset (bonds or cash)
+
+---
+
+## How Does the Algorithm Work?
+
+At the end of every month, three steps are executed:
+
+**Step 1:** Compute 12-1 momentum for each risky asset:
 ```
-momentum(t) = cena(t-1) / cena(t-13) - 1
+momentum(t) = price(t-1) / price(t-13) - 1
 ```
-Pomijamy ostatni miesiąc celowo — krótkoterminowy efekt odwrócenia (reversal) zaburza sygnał.
+The last month is intentionally skipped — the short-term reversal effect distorts the signal.
 
-**Krok 2:** Wybierz aktywo z najwyższym momentum. Porównaj je z aktywem bezpiecznym:
-- Jeśli `momentum_ryzykowne > momentum_bezpieczne` → inwestuj w najlepszy rynek
-- Jeśli `momentum_ryzykowne ≤ momentum_bezpieczne` → przejdź do aktywa bezpiecznego
+**Step 2:** Select the asset with the highest momentum. Compare it against the safe asset:
+- If `momentum_risky > momentum_safe` → invest in the best market
+- If `momentum_risky ≤ momentum_safe` → rotate to the safe asset
 
-**Krok 3:** Rebalansuj raz w miesiącu. Bez tradingu intra-day.
-
----
-
-## Dane i metodologia
-
-**Okres:** styczeń 1993 – sierpień 2025 (32 lata)  
-**Aktywa ryzykowne:** S&P500 + koszyk rynków rozwiniętych ex-US (ASX200, CAC40, FTSE100, DAX, HangSeng, IBEX35, EuroStoxx50, Nikkei225)  
-**Aktywo bezpieczne:** syntetyczny indeks obligacji 10Y US Treasury (zbudowany z danych FRED DGS10) *lub* gotówka (0%)  
-**Kapitał startowy:** $20,000  
-**Podatek:** 19% Belka, naliczany od całości zysku na końcu okresu
-
-**Ważne zastrzeżenia metodologiczne:**
-- Wszystkie dane to **price return** — bez dywidend. Wyniki są w rzeczywistości niedoszacowane: dywidendy historycznie dodają ~2% rocznie dla S&P500 i ~3% dla rynków zagranicznych
-- Koszyk ExUS jest wiarygodny dopiero od 1993 roku — wcześniej zawierał głównie Nikkei225, co powodowało sztuczne skoki przy dołączaniu kolejnych indeksów
-- Brak kosztów transakcyjnych i poślizgu cenowego (slippage)
+**Step 3:** Rebalance once a month. No intraday trading.
 
 ---
 
-## Wyniki
+## Data and Methodology
 
-### Kluczowe metryki (1993–2025)
+**Period:** January 1993 – August 2025 (32 years)  
+**Risky assets:** S&P500 + basket of developed markets ex-US (ASX200, CAC40, FTSE100, DAX, HangSeng, IBEX35, EuroStoxx50, Nikkei225)  
+**Safe asset:** Synthetic 10Y US Treasury bond index (built from FRED DGS10 data) *or* cash (0%)  
+**Starting capital:** $20,000  
+**Tax:** 19% Polish capital gains tax (Belka), applied as a lump sum on total profit at the end of the period
 
-| Strategia | CAGR | Max Drawdown | Sharpe | Calmar | Win Rate |
+**Important methodological caveats:**
+- All data is **price return** — dividends excluded. Results are underestimated: dividends historically add ~2%/year for S&P500 and ~3% for international markets
+- The ExUS basket is reliable only from 1993 onward — earlier it consisted mainly of Nikkei225, causing artificial jumps as more indices were added
+- No transaction costs or price slippage modeled
+
+---
+
+## Results
+
+### Key Metrics (1993–2025)
+
+| Strategy | CAGR | Max Drawdown | Sharpe | Calmar | Win Rate |
 |---|---|---|---|---|---|
-| GEM (bezpieczny = Obligacje) | **7.61%** | -29.63% | **0.68** | 0.26 | 62.2% |
-| GEM (bezpieczny = Gotówka) | 7.30% | **-21.19%** | 0.66 | **0.34** | 51.3% |
-| S&P500 Buy & Hold | 8.91% | -52.56% | 0.63 | 0.17 | 64.3% |
+| GEM (safe = Bonds) | **7.61%** | −29.63% | **0.68** | 0.26 | 62.2% |
+| GEM (safe = Cash) | 7.30% | **−21.19%** | 0.66 | **0.34** | 51.3% |
+| S&P500 Buy & Hold | 8.91% | −52.56% | 0.63 | 0.17 | 64.3% |
 
-**Końcowe wartości portfela z $20,000:**
+**Terminal portfolio values from $20,000:**
 
-| Strategia | Brutto | Po podatku Belka |
+| Strategy | Gross | After Belka tax |
 |---|---|---|
-| GEM (Obligacje) | $201,773 | $167,237 |
-| GEM (Gotówka) | $184,015 | $152,852 |
+| GEM (Bonds) | $201,773 | $167,237 |
+| GEM (Cash) | $184,015 | $152,852 |
 | S&P500 B&H | $294,465 | $242,316 |
 
-### Jak to czytać?
+### How to Read These Numbers
 
-S&P500 Buy & Hold wygrał pod względem CAGR (8.91% vs 7.61%) i końcowej wartości portfela. Ale czy naprawdę wygrał?
+S&P500 Buy & Hold won on CAGR (8.91% vs 7.61%) and terminal value. But did it really win?
 
-Kluczowa różnica jest w **maksymalnym drawdownie**: S&P500 zaliczył -52.56% (kryzys 2008) i -38.5% (COVID 2020). GEM z obligacjami — tylko -29.63%. To fundamentalna różnica psychologiczna i praktyczna: przy -52% tracisz ponad połowę kapitału i bardzo trudno nie sprzedać w panice. GEM chronił w tych momentach.
+The key difference lies in **maximum drawdown**: S&P500 suffered −52.56% (2008 crisis) and −38.5% (COVID 2020). GEM with bonds — only −29.63%. This is a fundamental psychological and practical difference: at −52% you lose more than half your capital, and it is extremely hard not to panic-sell. GEM protected capital at those moments.
 
-Sharpe ratio GEM (0.68) jest wyższy od S&P500 (0.63) — dostajemy zbliżony zwrot przy niższym ryzyku.
+GEM's Sharpe ratio (0.68) is higher than S&P500's (0.63) — similar returns at lower risk.
 
-### Rozkład sygnałów (32 lata)
+### Signal Distribution (32 years)
 
-| Sygnał | GEM (Obligacje) | GEM (Gotówka) |
+| Signal | GEM (Bonds) | GEM (Cash) |
 |---|---|---|
-| S&P500 | 174 mies. (46%) | 197 mies. (52%) |
-| ExUS | 106 mies. (28%) | 103 mies. (27%) |
-| Bezpieczny | 99 mies. (26%) | 79 mies. (21%) |
+| S&P500 | 174 months (46%) | 197 months (52%) |
+| ExUS | 106 months (28%) | 103 months (27%) |
+| Safe asset | 99 months (26%) | 79 months (21%) |
 
-Strategia spędza ok. 1/4 czasu poza rynkiem — dokładnie wtedy, kiedy rynki spadają.
+The strategy spends approximately 1/4 of the time out of the market — precisely when markets are falling.
 
-### Najbardziej charakterystyczne lata
+### Most Characteristic Years
 
-**Gdzie GEM błyszczał:**
-- **2001–2002** (bańka dot-com): GEM +15%, +0% vs S&P500 -13%, -23% — obligacje ochroniły kapitał
-- **2008**: GEM (Obligacje) +18.9% vs S&P500 -38.5% — historyczna ochrona
-- **2022**: GEM (Gotówka) -13.3% vs S&P500 -19.4% — ograniczenie strat
+**Where GEM shone:**
+- **2001–2002** (dot-com bubble): GEM +15%, +0% vs S&P500 −13%, −23% — bonds preserved capital
+- **2008**: GEM (Bonds) +18.9% vs S&P500 −38.5% — historic capital protection
+- **2022**: GEM (Cash) −13.3% vs S&P500 −19.4% — limited losses
 
-**Gdzie GEM tracił do benchmarku:**
-- **2009, 2019, 2020**: silne odreagowania po kryzysach — GEM wchodził za późno
-- **1995–1999**: bull market, S&P500 +34%, +20%, +31%, +27%, +20% — momentum za wolno reagowało
-
----
-
-## Wnioski
-
-GEM to strategia dla cierpliwych inwestorów, którzy wolą **spokojniejszy sen** kosztem nieco niższych bezwzględnych zwrotów. Przez 32 lata:
-
-✅ Chroniła przed największymi krachami (2001–2002, 2008)  
-✅ Sharpe ratio wyższy niż B&H  
-✅ Prosta mechanika — raz w miesiącu, zero subiektywnych decyzji  
-
-❌ Nie pobija B&H w długoterminowej stopie zwrotu  
-❌ Spóźnia się na wejście po krachach (koszt "ubezpieczenia")  
-❌ Podatek Belka uderza mocno przy długim horyzoncie  
-❌ Backtest oparty na price return — rzeczywiste wyniki z dywidendami byłyby wyższe dla obu strategii  
-
-**Dla kogo?** Dla inwestora z horyzontem 10+ lat, który wie, że nie wytrzyma psychicznie -50% drawdownu i chce prostego, mechanicznego systemu.
+**Where GEM underperformed:**
+- **2009, 2019, 2020**: strong post-crisis recoveries — GEM re-entered too late
+- **1995–1999**: bull market, S&P500 +34%, +20%, +31%, +27%, +20% — momentum reacted too slowly
 
 ---
 
-## Co dalej?
+## Conclusions
 
-W kolejnych artykułach sprawdzę:
-- Jak zmienia się wynik przy różnych zestawach aktywów (S&P500 + Gold, Nasdaq + EM, itd.)
-- Jak GEM działa z regularnymi dopłatami i polskim kontem maklerskim
-- Dostępne ETF-y dla polskiego inwestora
+GEM is a strategy for patient investors who prefer **a calmer night's sleep** at the cost of slightly lower absolute returns. Over 32 years:
+
+✅ Protected against the biggest crashes (2001–2002, 2008)  
+✅ Sharpe ratio higher than Buy & Hold  
+✅ Simple mechanics — once a month, zero subjective decisions  
+
+❌ Does not beat B&H on long-term absolute return  
+❌ Re-enters late after crashes (the cost of "insurance")  
+❌ Belka tax hits hard over long horizons  
+❌ Backtest based on price return — real results with dividends would be higher for both strategies  
+
+**Who is it for?** Investors with a 10+ year horizon who know they cannot psychologically withstand a −50% drawdown and want a simple, mechanical system.
 
 ---
 
-*Kod źródłowy: `GEM_backtest.ipynb`*  
-*Dane: obrobione_close.csv (price return), DGS10.csv (FRED)*  
-*Zastrzeżenie: nie jest to porada inwestycyjna.*
+## What's Next?
+
+Future articles will explore:
+- How results change with different asset sets (S&P500 + Gold, Nasdaq + EM, etc.)
+- How GEM performs with regular contributions and a Polish brokerage account
+- Available ETFs for Polish investors
+
+---
+
+*Source code: `GEM_backtest.ipynb`*  
+*Data: obrobione_close.csv (price return), DGS10.csv (FRED)*  
+*Disclaimer: this is not investment advice.*
