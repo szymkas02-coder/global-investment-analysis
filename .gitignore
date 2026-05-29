@@ -10,6 +10,7 @@
 plots/
 data/
 *video_script*
+*_article.md
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
