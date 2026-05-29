@@ -221,11 +221,13 @@ def update_graph(selected_index, strategy, ma_short, ma_long, n_days, stop_loss,
 
         for i in range(len(df_indeks)):
             price = df_indeks.loc[i, selected_index]
-            if df_indeks.loc[i, 'Signal'] == 1 and position == 0:
+            # act on the previous bar's signal -> trade at t+1 (no lookahead)
+            prev_sig = df_indeks.loc[i-1, 'Signal'] if i > 0 else 0
+            if prev_sig == 1 and position == 0:
                 units = capital / price
                 capital = 0
                 position = 1
-            elif df_indeks.loc[i, 'Signal'] == -1 and position == 1:
+            elif prev_sig == -1 and position == 1:
                 capital = units * price
                 units = 0
                 position = 0
